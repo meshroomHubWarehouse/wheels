@@ -90,7 +90,10 @@ def main() -> int:
         # - the headers of CUDA 13 require the standard conforming preprocessor.
         # - without WIN32_LEAN_AND_MEAN, windows.h defines a "small" macro that
         #   breaks torch's c10/cuda/CUDACachingAllocator.h.
-        buildEnv["CL"] = "/Zc:preprocessor /DWIN32_LEAN_AND_MEAN"
+        # - without USE_CUDA, torch's compiled_autograd.h keeps code that MSVC 2022
+        #   rejects in .cu files (C2872: 'std': ambiguous symbol). torch's own CUDA
+        #   build defines it, and skips that code on Windows.
+        buildEnv["CL"] = "/Zc:preprocessor /DWIN32_LEAN_AND_MEAN /DUSE_CUDA"
     # Diagnostic only: printed to the CI log to confirm nvcc resolved correctly.
     subprocess.run(["nvcc", "--version"], env=buildEnv, check=False)
 
